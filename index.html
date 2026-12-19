@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Mur crêperie</title>
+<meta name="claude:search" content="Site mobile d'une crêperie à emporter servie à travers un mur : on y consulte la carte, on compose sa crêpe sucrée en 3D avec nappage et toppings, on commande et on paie. Après la commande, on écrit un message anonyme pour l'écran de la boutique, et on active sa carte de fidélité qui donne accès à une roue de bonus. Style affiche de rue en bleu, rouge, jaune et pierre, façon appli de commande click and collect.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE occasion : une appli de commande de rue, joyeuse et rapide
+   IDEA le mur de la boutique dans la poche : briques bleues, trappe, cornet kraft
+   PICTURE la crêpe en 3D qui se garnit sous tes yeux, et la carte fidélité
+   COLOUR bleu Mur #1F4FD8, rouge Trappe #E63946, jaune Roue #FFC93C, pierre de Caen #F6EBD3, encre #14213D
+   TYPE Montserrat 900 pour les titres et les prix, Poppins pour le texte
+   LAYOUT colonne téléphone ; sur grand écran l'appli reste centrée sur un fond de briques */
+:root{color-scheme:light dark;--bg:light-dark(#F6EBD3,#0f1830);--card:light-dark(#fff,#1b2748);--ink:light-dark(#14213D,#F6EBD3);--soft:light-dark(#5b6274,#b9bfd0);--line:light-dark(#e7dcc3,#2c3a63);--blue:#1F4FD8;--red:#E63946;--yel:#FFC93C;--stone:#F6EBD3;--inkc:#14213D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--blue);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.m{font-family:Montserrat,Poppins,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.price{font-family:Montserrat,sans-serif;font-weight:800;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wall{position:fixed;inset:0;z-index:0;background-color:var(--blue);background-image:linear-gradient(#3D6BEA 2px,transparent 2px),linear-gradient(90deg,#3D6BEA 2px,transparent 2px),linear-gradient(90deg,#3D6BEA 2px,transparent 2px);background-size:88px 44px,88px 88px,88px 88px;background-position:0 0,0 0,44px 44px}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 3px var(--inkc)}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--inkc)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff}
+.logo svg{width:116px;height:auto;display:block}
+.open{font-size:13px;font-weight:600;background:rgba(255,255,255,.14);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.open b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7CE0A8;margin-right:6px}
+.open.closed b{background:var(--red)}
+main{flex:1;padding-bottom:96px}
+.view{display:none}.view.on{display:block}
+.band{padding:18px 16px}
+</style>
+<div class="wall" aria-hidden="true"></div>
+<div class="app">
+<header class="top">
+<a class="logo" href="#carte" aria-label="Le Mur, accueil"><svg viewBox="0 0 300 122"><rect width="300" height="118" rx="16" fill="#14213D" opacity=".25"/><text x="12" y="82" font-family="Montserrat" font-weight="900" font-size="56" fill="#fff" letter-spacing="-2">LE MUR</text><rect x="246" y="40" width="42" height="46" rx="6" fill="#14213D"/><polygon points="259,56 275,56 267,80" fill="#FFC93C"/><circle cx="267" cy="55" r="8" fill="#E63946"/></svg></a>
+<span class="open" id="open"><b></b><span id="openTxt">…</span></span>
+</header>
+<main>
+
+<style>
+.hero{background:var(--inkc);color:var(--stone);padding:18px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:center}
+.hero h1{font-size:30px;font-weight:900;color:#fff}
+.hero p{margin:8px 0 0;font-size:15px;color:#d9dcea}
+.steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.steps span{background:var(--yel);color:var(--inkc);font-weight:700;font-size:13px;border-radius:99px;padding:4px 10px}
+.trap{position:relative;height:112px;border-radius:14px;background:var(--blue);border:3px solid var(--yel);overflow:hidden}
+.trap::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#3D6BEA 2px,transparent 2px),linear-gradient(90deg,#3D6BEA 2px,transparent 2px);background-size:36px 18px}
+.trap i{position:absolute;left:22px;top:30px;width:62px;height:56px;border-radius:8px;background:var(--inkc)}
+.trap svg{position:absolute;left:30px;top:6px;width:46px;animation:hand 2.6s ease-in-out infinite}
+@keyframes hand{0%,35%{transform:translateY(60px)}55%,80%{transform:translateY(0)}100%{transform:translateY(60px)}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scroll-snap-type:x mandatory;position:sticky;top:58px;background:var(--bg);z-index:4}
+.tabs a{flex:none;scroll-snap-align:start;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;border:2px solid var(--line);border-radius:99px;padding:7px 14px;background:var(--card)}
+.sec{padding:10px 16px 6px}
+.sec h2{font-size:22px;font-weight:900;margin:10px 0 4px}
+.sec .sub{color:var(--soft);font-size:14px;margin:0 0 10px}
+.item{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 10px 10px 10px;margin-bottom:10px}
+.item .ic{width:54px;height:54px;border-radius:12px;background:var(--stone);display:grid;place-items:center}
+.item .ic svg{width:44px;height:44px}
+.item h3{font-size:16px;font-weight:800}
+.item p{margin:2px 0 0;font-size:13.5px;color:var(--soft);line-height:1.35}
+.item .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.add{width:44px;height:44px;border-radius:12px;border:0;background:var(--red);color:#fff;font-size:26px;font-weight:700;line-height:1;display:grid;place-items:center}
+.add:active{transform:scale(.94)}
+.compose-cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--blue);color:#fff;border-radius:18px;padding:16px;border:3px solid var(--inkc);box-shadow:4px 4px 0 var(--inkc);text-decoration:none;margin-bottom:12px}
+.compose-cta h3{font-size:20px;font-weight:900}
+.compose-cta p{margin:4px 0 0;font-size:14px;color:#dfe6ff}
+.compose-cta .go{background:var(--yel);color:var(--inkc);font-weight:800;border-radius:12px;padding:10px 14px;white-space:nowrap}
+.formule{background:var(--yel);color:var(--inkc);border-color:var(--inkc)}
+.formule p{color:#4b4210}
+.note{font-size:13px;color:var(--soft);padding:4px 16px 18px}
+</style>
+<section class="view on" id="v-carte" aria-label="La carte">
+<div class="hero">
+<div><h1>Ta crêpe sort du mur en 5 minutes.</h1>
+<p>Commande ici, paie sur ton téléphone, joue pendant l'attente, récupère à la trappe.</p>
+<div class="steps"><span>Commande</span><span>Joue</span><span>Récupère</span></div></div>
+<div class="trap" aria-hidden="true"><i></i><svg viewBox="0 0 60 110"><polygon points="16,14 44,14 30,60" fill="#C9A375"/><path d="M14 16 q16-14 32 0" fill="#F2D3A6"/><circle cx="30" cy="9" r="8" fill="#E63946"/><rect x="18" y="52" width="24" height="16" rx="7" fill="#F2C9A0"/><rect x="21" y="64" width="18" height="46" rx="6" fill="#F6EBD3"/></svg></div>
+</div>
+<nav class="tabs" aria-label="Rubriques de la carte"><a href="#formules" data-s="formules">Formules</a><a href="#galettes" data-s="galettes">Galettes</a><a href="#crepes" data-s="crepes">Crêpes</a><a href="#boissons" data-s="boissons">Boissons</a></nav>
+<div class="sec" id="s-formules"><h2>Les formules</h2><p class="sub">Le bon plan midi et goûter.</p><div id="l-formules"></div></div>
+<div class="sec" id="s-galettes"><h2>Les galettes</h2><p class="sub">Sarrasin, roulées en cornet, signature normande.</p><div id="l-galettes"></div></div>
+<div class="sec" id="s-crepes"><h2>Pimp ton Mur</h2><p class="sub">Ta crêpe sucrée, composée comme tu veux.</p>
+<a class="compose-cta" href="#compose"><div><h3>Compose ta crêpe</h3><p>Base 2,00 € · nappage +1,00 € · toppings +0,60 €. Formule « Mon Mur » à 3,90 €.</p></div><span class="go">Créer →</span></a>
+<div id="l-crepes"></div></div>
+<div class="sec" id="s-boissons"><h2>Les boissons</h2><p class="sub">Chaud, frais, normand.</p><div id="l-boissons"></div></div>
+<p class="note">Démo : la commande, le paiement et la carte de fidélité sont simulés. Aucun paiement réel.</p>
+</section>
+
+<style>
+.fig3d{position:relative;height:300px;background:radial-gradient(circle at 50% 40%,#2c5ef0,#1F4FD8 60%,#1640b8);border-bottom:3px solid var(--inkc);touch-action:pan-y}
+.fig3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d .tag{position:absolute;left:12px;bottom:12px;background:var(--inkc);color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.fig3d .hint{position:absolute;right:12px;bottom:12px;color:#fff;background:rgba(20,33,61,.75);border-radius:99px;padding:5px 10px;font-size:12.5px}
+.fig3d .fb{position:absolute;inset:0;display:none;place-items:center;color:#fff;text-align:center;padding:20px}
+.bld{padding:6px 16px 10px}
+.bld h2{font-size:20px;font-weight:900;margin:14px 0 2px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bld h2 small{font-family:Poppins,sans-serif;font-weight:600;font-size:13px;color:var(--soft);letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:6px 12px 6px 8px;font-size:14px;font-weight:600}
+.chip i{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.15)}
+.chip[aria-pressed=true]{border-color:var(--inkc);background:var(--yel);color:var(--inkc);box-shadow:2px 2px 0 var(--inkc)}
+.basebox{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px;font-weight:600}
+.sumbar{position:sticky;bottom:76px;margin:12px 16px 0;background:var(--inkc);color:#fff;border-radius:18px;padding:12px 12px 12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;z-index:3}
+.sumbar small{display:block;color:#c9cfe4;font-size:12.5px;line-height:1.3}
+.sumbar .price{font-size:22px;color:var(--yel)}
+.btn{border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;min-height:48px;padding:0 18px;font-size:15px}
+.btn.y{background:var(--yel);color:var(--inkc)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<section class="view" id="v-compose" aria-label="Compose ta crêpe">
+<div class="fig3d" id="fig"><canvas id="cv" aria-label="Ta crêpe en 3D"></canvas><div class="fb" id="fb">La vue 3D n'est pas disponible sur cet appareil. Ta crêpe sera quand même parfaite.</div><span class="tag" id="tag3d">Crêpe beurre-sucre</span><span class="hint">Glisse pour tourner</span></div>
+<div class="bld">
+<div class="basebox"><span>1. La base : crêpe froment, beurre et sucre</span><span class="price">2,00 €</span></div>
+<h2>2. Le nappage <small>+1,00 € · un seul</small></h2><div class="chips" id="naps"></div>
+<h2>3. Les toppings <small>+0,60 € chacun · 4 max</small></h2><div class="chips" id="tops"></div>
+<p class="sub" id="modeTxt" style="color:var(--soft);font-size:13.5px;margin:12px 0 0">Avec 1 nappage et 2 toppings, la formule « Mon Mur » s'applique toute seule : 3,90 € au lieu de 4,20 €.</p>
+</div>
+<div class="sumbar"><div><span class="price" id="cPrice">2,00 €</span><small id="cDesc">Crêpe beurre-sucre</small></div><button class="btn y" id="cAdd">Ajouter</button></div>
+</section>
+
+<style>
+.ptitle{padding:18px 16px 4px}
+.ptitle h1{font-size:28px;font-weight:900}
+.ptitle p{margin:6px 0 0;color:var(--soft);font-size:14.5px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 16px 10px}
+.line h3{font-size:15.5px;font-weight:800}
+.line p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:8px}
+.qty button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.empty{margin:16px;padding:22px;border:2px dashed var(--line);border-radius:18px;text-align:center;color:var(--soft)}
+.tot{margin:6px 16px 0;display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.tot .price{font-size:26px}
+.field{display:block;margin:12px 16px 0;font-weight:600;font-size:14px}
+.field input,.field textarea{display:block;width:100%;margin-top:6px;font:16px Poppins,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
+.pay .btn{width:100%}
+.pay .apple{background:#000}
+.pts{margin:10px 16px 0;font-size:13.5px;color:var(--soft)}
+</style>
+<section class="view" id="v-panier" aria-label="Ton panier">
+<div class="ptitle"><h1>Ton panier</h1><p>À récupérer à la trappe, prêt en 5 minutes environ.</p></div>
+<div id="cartList"></div>
+<div id="cartFoot"></div>
+</section>
+
+<style>
+.ok{margin:16px;border-radius:20px;background:var(--blue);color:#fff;padding:18px;border:3px solid var(--inkc);box-shadow:4px 4px 0 var(--inkc)}
+.ok .num{font-family:Montserrat;font-weight:900;font-size:56px;line-height:1;color:var(--yel)}
+.ok p{margin:6px 0 0;color:#e2e8ff;font-size:14.5px}
+.screen{margin:14px 16px 0;background:#0b0f1c;border-radius:16px;border:6px solid #2a2f3e;padding:14px;min-height:96px;color:var(--yel);font-family:Montserrat,sans-serif;font-weight:800;overflow:hidden}
+.screen small{display:block;color:#ff7a85;font-size:12px;letter-spacing:.02em;margin-bottom:6px}
+.screen div{font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.count{display:flex;justify-content:space-between;margin:6px 16px 0;font-size:13px;color:var(--soft)}
+.rules{margin:8px 16px 0;font-size:13px;color:var(--soft)}
+.status{margin:12px 16px 0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.wheelbox{margin:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;background:var(--inkc);color:#fff;border-radius:18px;padding:14px}
+.wheelbox svg{width:110px;height:110px;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wheelbox h3{font-size:18px;font-weight:900;color:var(--yel)}
+.wheelbox p{margin:4px 0 0;font-size:14px;color:#dfe3f0}
+</style>
+<section class="view" id="v-secrepe" aria-label="Commande validée et se'crêpe">
+<div id="okBox"></div>
+<div class="ptitle"><h1>Ton se'crêpe</h1><p>Un petit secret anonyme, affiché sur l'écran du Mur pendant que ta crêpe cuit.</p></div>
+<div class="screen" aria-live="polite"><small>SE'CRÊPE DU JOUR</small><div id="scr">« J'ai croisé mon crush rue Écuyère… »</div></div>
+<label class="field" for="msg">Ton message
+<textarea id="msg" rows="3" maxlength="80" placeholder="Ex. : j'ai raté mon partiel mais j'ai eu la roue"></textarea></label>
+<div class="count"><span id="msgCount">0 / 80</span><span>Anonyme · aucun nom, aucune insulte</span></div>
+<p class="rules">Chaque message est relu par l'équipe avant de passer à l'écran. Les messages qui citent quelqu'un ou qui blessent ne sont pas affichés.</p>
+<div style="margin:12px 16px 0;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="msgSend" disabled>Envoyer sur l'écran</button><button class="btn ghost" id="msgSkip">Pas cette fois</button></div>
+<div id="msgStatus"></div>
+<div class="wheelbox"><svg viewBox="0 0 100 100" aria-hidden="true" id="wheelMini"></svg><div><h3>Tourne la roue !</h3><p>Pendant l'attente, scanne ta carte fidélité sur la borne à côté de la trappe : topping offert, -10 %, boisson…</p><a href="#fidelite" class="btn y" style="display:inline-grid;place-items:center;margin-top:10px;text-decoration:none">Ma carte fidélité</a></div></div>
+</section>
+
+<style>
+.loy{margin:16px;border-radius:22px;background:var(--blue);color:#fff;padding:18px;border:3px solid var(--inkc);box-shadow:5px 5px 0 var(--inkc);position:relative;overflow:hidden}
+.loy::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#3D6BEA 2px,transparent 2px),linear-gradient(90deg,#3D6BEA 2px,transparent 2px);background-size:48px 24px;opacity:.55}
+.loy>*{position:relative}
+.loy .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.loy h3{font-size:22px;font-weight:900}
+.loy .who{font-size:14px;color:#dfe6ff}
+.qr{width:96px;height:96px;background:#fff;border-radius:10px;padding:6px;flex:none}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:99px}
+.bar+p{margin:6px 0 0;font-size:13.5px;color:#e6ebff}
+.wal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}
+.wal .btn{width:100%;background:#000;font-size:14px}
+.perks{margin:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.perks div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:13px;line-height:1.3}
+.perks b{display:block;font-family:Montserrat;font-size:18px;color:var(--red)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 16px 0;font-size:13.5px}
+.chk input{width:22px;height:22px;margin:0;flex:none}
+.err{color:var(--red);font-size:13.5px;margin:8px 16px 0;min-height:1em}
+.prizes{margin:0 16px 16px;display:flex;flex-wrap:wrap;gap:6px}
+.prizes span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600}
+</style>
+<section class="view" id="v-fidelite" aria-label="Carte de fidélité">
+<div class="ptitle"><h1>Ta carte fidélité</h1><p id="loyIntro">Active-la en 20 secondes : elle se range dans ton téléphone et elle ouvre la roue.</p></div>
+<div id="loyBox"></div>
+<div class="wheelbox" style="margin-top:4px"><svg viewBox="0 0 100 100" aria-hidden="true" id="wheelBig"></svg><div><h3>À chaque passage, la roue</h3><p>Scanne ta carte sur la borne à côté de la trappe pendant que ta crêpe cuit. Un essai par commande.</p></div></div>
+<div class="prizes"><span>Topping offert</span><span>-10 % sur la prochaine</span><span>Boisson offerte</span><span>+20 points</span><span>Crêpe offerte</span><span>Rejoue</span></div>
+</section>
+
+<style>
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;z-index:6;background:var(--inkc);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--yel)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#c7cde2;text-decoration:none;font-size:12px;font-weight:600;padding:6px 0;border-radius:12px;position:relative;min-height:52px;justify-content:center}
+.nav a svg{width:24px;height:24px}
+.nav a.on{color:var(--inkc);background:var(--yel)}
+.badge[hidden]{display:none}
+.badge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--inkc);color:#fff;border:2px solid var(--yel);padding:10px 16px;border-radius:14px;font-size:14px;z-index:9;transition:.25s;max-width:min(92vw,460px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</main>
+<nav class="nav" aria-label="Navigation">
+<a href="#carte" data-v="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>La carte</a>
+<a href="#compose" data-v="compose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="14" cy="9" r="1.3" fill="currentColor"/><circle cx="13" cy="14.5" r="1.3" fill="currentColor"/></svg>Compose</a>
+<a href="#fidelite" data-v="fidelite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/></svg>Fidélité</a>
+<a href="#panier" data-v="panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8h10l-1.5 12h-7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Panier<span class="badge" id="badge" hidden>0</span></a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('lemur-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('lemur-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- icônes ---------- */
+const ic={
+gal:'<svg viewBox="0 0 48 48"><polygon points="10,10 38,10 24,44" fill="#C9A375"/><path d="M8 12 q16-10 32 0" fill="#8B5E3C"/><circle cx="20" cy="9" r="4" fill="#E63946"/><circle cx="28" cy="8" r="3.5" fill="#FFC93C"/></svg>',
+cre:'<svg viewBox="0 0 48 48"><polygon points="10,10 38,10 24,44" fill="#C9A375"/><path d="M8 12 q16-10 32 0" fill="#F2D3A6"/><circle cx="24" cy="7" r="5" fill="#6b3a1f"/></svg>',
+hot:'<svg viewBox="0 0 48 48"><rect x="11" y="16" width="22" height="24" rx="4" fill="#1F4FD8"/><path d="M33 22 h4 a4 4 0 0 1 0 8 h-4" fill="none" stroke="#1F4FD8" stroke-width="3"/><path d="M17 6 q3 4 0 8 M24 6 q3 4 0 8" stroke="#E63946" stroke-width="2.5" fill="none"/></svg>',
+cold:'<svg viewBox="0 0 48 48"><path d="M14 10 h20 l-3 32 h-14z" fill="#FFC93C"/><rect x="14" y="10" width="20" height="5" fill="#14213D"/><path d="M27 4 l-3 10" stroke="#E63946" stroke-width="3"/></svg>',
+duo:'<svg viewBox="0 0 48 48"><polygon points="6,12 26,12 16,42" fill="#C9A375"/><path d="M5 13 q11-8 22 0" fill="#8B5E3C"/><path d="M28 18 h14 l-2 24 h-10z" fill="#E63946"/><rect x="28" y="18" width="14" height="4" fill="#14213D"/></svg>'};
+
+/* ---------- la carte ---------- */
+const MENU={
+formules:[
+ {id:'f-midi',n:'Express Midi',d:'La Complète + 1 boisson au choix, sauf alcool. Jusqu’à 1 € d’économie.',p:7,i:'duo',cls:'formule'},
+ {id:'f-gouter',n:'Goûter',d:'Ta crêpe « Mon Mur » (nappage + 2 toppings) + 1 boisson au choix, sauf alcool. Jusqu’à 0,50 € d’économie.',p:5.9,i:'duo',cls:'formule',compose:'gouter'}],
+galettes:[
+ {id:'g-nat',n:'Galette nature',d:'Sarrasin et beurre',p:3.5,i:'gal'},
+ {id:'g-comp',n:'La Complète',d:'Jambon, œuf plein air, emmental',p:5.5,i:'gal'},
+ {id:'g-vege',n:'La Végé',d:'Chèvre, miel, noix',p:5.5,i:'gal'},
+ {id:'g-mumu',n:'La Mumu',d:'Poulet rôti, crème, emmental, oignons',p:6,i:'gal'},
+ {id:'g-caen',n:'La Normande',d:'Camembert AOP, lardons fumés, pommes poêlées',p:6.0,i:'gal'}],
+crepes:[
+ {id:'c-bs',n:'Crêpe beurre-sucre',d:'La base, toute simple',p:2,i:'cre'}],
+boissons:[
+ {id:'b-cafe',n:'Café',d:'Grains, expresso',p:1.5,i:'hot'},
+ {id:'b-jus',n:'Jus de pomme',d:'20 cl',p:2,i:'cold'},
+ {id:'b-choc',n:'Chocolat chaud',d:'Maison : chocolat noir et lait entier',p:2.5,i:'hot'},
+ {id:'b-coca',n:'Coca-Cola',d:'Canette 33 cl',p:2.5,i:'cold'},
+ {id:'b-tea',n:'Ice Tea pêche',d:'Canette 33 cl',p:2.5,i:'cold'},
+ {id:'b-bolee',n:'Bolée de cidre',d:'25 cl · cidre du Pays de la Risle (Normandie) · interdit aux mineurs',p:5,i:'cold'},
+ {id:'b-cidre',n:'Cidre en bouteille',d:'75 cl, fermée, à emporter · Pays de la Risle · interdit aux mineurs',p:9,i:'cold'}]};
+const ALL={};Object.values(MENU).flat().forEach(m=>ALL[m.id]=m);
+for(const k in MENU){$('#l-'+k).innerHTML=MENU[k].map(m=>`<div class="item ${m.cls||''}"><div class="ic">${ic[m.i]}</div><div><h3>${m.n}</h3>${m.d?`<p>${m.d}</p>`:''}</div><div class="r"><span class="price">${eur(m.p)}</span><button class="add" data-add="${m.id}" aria-label="Ajouter ${m.n}">+</button></div></div>`).join('')}
+document.querySelectorAll('.tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#s-'+a.dataset.s).scrollIntoView({behavior:'smooth',block:'start'})}));
+
+/* ---------- horaires ---------- */
+const H={1:[[11,14],[16,18]],2:[[11,14],[16,18]],3:[[11,14],[16,26]],4:[[16,26]],5:[[16,26]],6:[[11,14],[16,26]],0:[]};
+{const d=new Date(),wd=d.getDay(),h=d.getHours()+d.getMinutes()/60;let open=null;
+ for(const [a,b] of H[wd])if(h>=a&&h<b)open=b;
+ const prev=(wd+6)%7;for(const [a,b] of H[prev])if(b>24&&h<b-24)open=b;
+ const t=open?`Ouvert jusqu'à ${(open%24)}h`:'Fermé · précommande possible';
+ $('#openTxt').textContent=t;if(!open)$('#open').classList.add('closed')}
+
+/* ---------- panier ---------- */
+let cart=store.get('cart',[]);let order=store.get('order',null);
+const save=()=>{store.set('cart',cart);renderCart()};
+function addLine(line){const same=cart.find(l=>l.key===line.key);if(same)same.q++;else cart.push({...line,q:1});save();toast(`${line.n} ajouté au panier`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const m=ALL[b.dataset.add];
+ if(m.compose){openCompose(m.compose);return}
+ addLine({key:m.id,n:m.n,d:m.d,p:m.p})});
+function renderCart(){const n=cart.reduce((s,l)=>s+l.q,0);const bd=$('#badge');bd.hidden=!n;bd.textContent=n;
+ if(!cart.length){$('#cartList').innerHTML=`<div class="empty">Ton panier est vide.<br><a href="#carte" style="color:var(--red);font-weight:700">Voir la carte</a></div>`;$('#cartFoot').innerHTML='';return}
+ $('#cartList').innerHTML=cart.map((l,i)=>`<div class="line"><div><h3>${esc(l.n)}</h3>${l.d?`<p>${esc(l.d)}</p>`:''}<div class="qty"><button data-q="${i}" data-dq="-1" aria-label="Retirer un">−</button><span>${l.q}</span><button data-q="${i}" data-dq="1" aria-label="Ajouter un">+</button></div></div><span class="price">${eur(l.p*l.q)}</span></div>`).join('');
+ const tot=cart.reduce((s,l)=>s+l.p*l.q,0);const loy=store.get('loy',null);
+ $('#cartFoot').innerHTML=`<div class="tot"><span>Total TTC</span><span class="price">${eur(tot)}</span></div>
+ <label class="field" for="who">Ton prénom, pour l'appel à la trappe<input id="who" autocomplete="given-name" value="${esc(loy?loy.name:store.get('who',''))}" placeholder="Ex. : Léa"></label>
+ <div class="pay"><button class="btn apple" data-pay="Apple Pay">Apple Pay</button><button class="btn" data-pay="carte">Carte bancaire</button></div>
+ <p class="pts">${loy?`+${Math.floor(tot)} points sur ta carte fidélité.`:`<a href="#fidelite" style="color:var(--red);font-weight:700">Active ta carte fidélité</a> pour gagner ${Math.floor(tot)} points et tourner la roue.`}</p>`}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){const l=cart[+q.dataset.q];l.q+=+q.dataset.dq;if(l.q<=0)cart.splice(+q.dataset.q,1);save();return}
+ const p=e.target.closest('[data-pay]');if(!p)return;const who=($('#who').value||'').trim();if(!who){toast('Indique ton prénom pour l’appel à la trappe');$('#who').focus();return}
+ store.set('who',who);const tot=cart.reduce((s,l)=>s+l.p*l.q,0);const num=Math.floor(10+Math.random()*89);
+ const ready=new Date(Date.now()+5*60000);order={num,who,tot,ready:ready.getHours()+'h'+String(ready.getMinutes()).padStart(2,'0'),msg:null};store.set('order',order);
+ const loy=store.get('loy',null);if(loy){loy.pts+=Math.floor(tot);store.set('loy',loy);renderLoy()}
+ cart=[];save();renderOk();location.hash='secrepe';toast(`Paiement ${p.dataset.pay} accepté (démo)`)});
+
+/* ---------- se'crêpe ---------- */
+const BAN=['con','connard','pute','salope','encul','merde','nique','pd','batard'];
+function renderOk(){if(!order){$('#okBox').innerHTML=`<div class="empty">Passe une commande pour écrire ton se'crêpe.<br><a href="#carte" style="color:var(--red);font-weight:700">Voir la carte</a></div>`;return}
+ $('#okBox').innerHTML=`<div class="ok"><span style="font-weight:600">Commande validée, ${esc(order.who)} !</span><div class="num">n° ${order.num}</div><p>Ta crêpe sort du mur vers ${order.ready}. Garde un œil sur l'écran : ton numéro s'y affiche quand la trappe s'ouvre.</p><p>Payé : ${eur(order.tot)}</p></div>`;
+ if(order.msg){$('#scr').textContent='« '+order.msg+' »';msgStatus()}}
+const msg=$('#msg');
+msg.addEventListener('input',()=>{const v=msg.value;$('#msgCount').textContent=v.length+' / 80';$('#msgSend').disabled=!order||v.trim().length<3;$('#scr').textContent=v.trim()?'« '+v.trim()+' »':'« J’ai croisé mon crush rue Écuyère… »'});
+function msgStatus(){$('#msgStatus').innerHTML=`<div class="status"><b>Envoyé !</b> Ton se'crêpe est en relecture et passera à l'écran dans quelques minutes, pendant que ta crêpe cuit.</div>`;msg.disabled=true;$('#msgSend').disabled=true}
+$('#msgSend').addEventListener('click',()=>{const v=msg.value.trim();const low=v.toLowerCase();
+ if(BAN.some(w=>new RegExp('\\b'+w).test(low))){toast('Ce message ne passera pas à l’écran. Reste sympa !');return}
+ if(/@\w|\b[A-Z][a-zé]+ [A-Z][a-zé]+\b/.test(v)){toast('Pas de nom ni de pseudo : le se’crêpe reste anonyme');return}
+ order.msg=v;store.set('order',order);msgStatus()});
+$('#msgSkip').addEventListener('click',()=>{location.hash='fidelite'});
+
+/* ---------- roue ---------- */
+function wheel(el){const cols=['#E63946','#FFC93C','#3D6BEA','#F6EBD3'];let s='';for(let i=0;i<8;i++){const a=i*45*Math.PI/180,b=(i+1)*45*Math.PI/180;s+=`<path d="M50 50 L${50+46*Math.cos(a)} ${50+46*Math.sin(a)} A46 46 0 0 1 ${50+46*Math.cos(b)} ${50+46*Math.sin(b)} Z" fill="${cols[i%4]}"/>`}
+ el.innerHTML=`<circle cx="50" cy="50" r="49" fill="#fff"/>${s}<circle cx="50" cy="50" r="9" fill="#14213D"/>`}
+wheel($('#wheelMini'));wheel($('#wheelBig'));
+
+/* ---------- fidélité ---------- */
+function qr(seed){let x=seed%2147483647||7,s='';const N=21,c=100/N;const r=()=>(x=x*16807%2147483647)/2147483647;
+ const fin=(X,Y)=>`<rect x="${X*c}" y="${Y*c}" width="${7*c}" height="${7*c}" fill="#14213D"/><rect x="${(X+1)*c}" y="${(Y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(X+2)*c}" y="${(Y+2)*c}" width="${3*c}" height="${3*c}" fill="#14213D"/>`;
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){if((i<8&&j<8)||(i>12&&j<8)||(i<8&&j>12))continue;if(r()>.52)s+=`<rect x="${i*c}" y="${j*c}" width="${c+.2}" height="${c+.2}" fill="#14213D"/>`}
+ return `<svg viewBox="0 0 100 100">${s}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`}
+function renderLoy(){const loy=store.get('loy',null);const box=$('#loyBox');
+ if(!loy){$('#loyIntro').textContent='Active-la en 20 secondes : elle se range dans ton téléphone et elle ouvre la roue.';
+  box.innerHTML=`<div class="perks"><div><b>1 € = 1 pt</b>à chaque commande</div><div><b>50 pts</b>une crêpe « Mon Mur » offerte</div><div><b>La roue</b>un essai à chaque passage</div></div>
+  <form id="loyForm" novalidate>
+  <label class="field" for="lName">Prénom<input id="lName" autocomplete="given-name" required></label>
+  <label class="field" for="lMail">E-mail ou téléphone<input id="lMail" autocomplete="email" required inputmode="email"></label>
+  <label class="field" for="lBday">Date d'anniversaire (facultatif, pour une surprise)<input id="lBday" type="date"></label>
+  <label class="chk" for="lOk"><input type="checkbox" id="lOk"><span>J'accepte de recevoir ma carte et les offres du Mur. Désinscription en un clic.</span></label>
+  <p class="err" id="lErr"></p>
+  <div style="margin:4px 16px 0"><button class="btn" style="width:100%" type="submit">Activer ma carte</button></div></form>`;
+  $('#loyForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#lName').value.trim(),m=$('#lMail').value.trim();
+   if(!n||!m){$('#lErr').textContent='Indique ton prénom et ton e-mail ou ton téléphone.';return}
+   if(!/^\S+@\S+\.\S+$/.test(m)&&!/^[0-9 +.]{8,}$/.test(m)){$('#lErr').textContent='Cet e-mail ou ce numéro ne semble pas valide.';return}
+   if(!$('#lOk').checked){$('#lErr').textContent='Coche la case pour activer ta carte.';return}
+   store.set('loy',{name:n,id:Math.floor(1e6+Math.random()*8e6),pts:10});renderLoy();renderCart();toast('Carte activée : 10 points de bienvenue !')});
+  return}
+ $('#loyIntro').textContent='Montre ce QR code à la borne de la roue, ou ajoute la carte à ton téléphone.';
+ const pct=Math.min(100,loy.pts/50*100);
+ box.innerHTML=`<div class="loy"><div class="row"><div><h3>LE MUR</h3><div class="who">${esc(loy.name)} · carte n° ${loy.id}</div><div class="price" style="font-size:34px;margin-top:10px;color:var(--yel)">${loy.pts} pts</div></div><div class="qr">${qr(loy.id)}</div></div>
+ <div class="bar"><i style="width:${pct}%"></i></div><p>${loy.pts>=50?'Ta crêpe « Mon Mur » offerte t’attend !':`Encore ${50-loy.pts} points avant ta crêpe offerte.`}</p></div>
+ <div class="wal"><button class="btn" data-wal="Apple Wallet">Ajouter à Apple Wallet</button><button class="btn" data-wal="Google Wallet">Ajouter à Google Wallet</button></div>`}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wal]');if(w)toast(`Démo : dans la vraie version, ta carte s'ajoute à ${w.dataset.wal}.`)});
+
+/* ---------- toast ---------- */
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600)}
+
+/* ---------- composer ---------- */
+const NAPS=[{id:'tart',n:'Nutella',c:'#5a3018'},{id:'cara',n:'Caramel beurre salé',c:'#c9822f'},{id:'choc',n:'Chocolat noir',c:'#2b160c'},{id:'miel',n:'Miel',c:'#e8a92a'},{id:'conf',n:'Confiture',c:'#b3203a'}];
+const TOPS=[{id:'ban',n:'Banane',c:'#f3e2a0'},{id:'fru',n:'Fruits rouges',c:'#d7263d'},{id:'cha',n:'Chantilly',c:'#ffffff'},{id:'spe',n:'Spéculoos',c:'#b5651d'},{id:'pom',n:'Pommes caramélisées',c:'#d9932b'}];
+let C={nap:null,tops:[],mode:'crepe'};
+$('#naps').innerHTML=NAPS.map(x=>`<button class="chip" data-nap="${x.id}" aria-pressed="false"><i style="background:${x.c}"></i>${x.n}</button>`).join('');
+$('#tops').innerHTML=TOPS.map(x=>`<button class="chip" data-top="${x.id}" aria-pressed="false"><i style="background:${x.c}"></i>${x.n}</button>`).join('');
+function cPrice(){const n=C.tops.length,nap=C.nap?1:0;
+ if(C.mode==='gouter')return 5.9+Math.max(0,n-2)*.6;
+ let p=2+nap+.6*n;if(nap&&n>=2)p=3.9+.6*(n-2);return p}
+function cDesc(){const parts=[];if(C.nap)parts.push(NAPS.find(x=>x.id===C.nap).n);C.tops.forEach(t=>parts.push(TOPS.find(x=>x.id===t).n));return parts.length?parts.join(' · '):'Beurre-sucre'}
+function cName(){if(C.mode==='gouter')return 'Formule Goûter';return C.nap&&C.tops.length>=2?'Formule « Mon Mur »':'Crêpe composée'}
+function renderC(){document.querySelectorAll('[data-nap]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nap===C.nap));
+ document.querySelectorAll('[data-top]').forEach(b=>b.setAttribute('aria-pressed',C.tops.includes(b.dataset.top)));
+ $('#cPrice').textContent=eur(cPrice());$('#cDesc').textContent=cName()+' · '+cDesc()+(C.mode==='gouter'?' + boisson au choix (sauf alcool)':'');
+ $('#tag3d').textContent=cName();
+ const ok=C.mode!=='gouter'||(C.nap&&C.tops.length>=2);$('#cAdd').disabled=!ok;
+ $('#modeTxt').textContent=C.mode==='gouter'?'Formule Goûter : choisis 1 nappage et 2 toppings, une boisson au choix est incluse (sauf alcool). Toppings en plus : +0,60 €.':'Avec 1 nappage et 2 toppings, la formule « Mon Mur » s’applique toute seule : 3,90 € au lieu de 4,20 €.';
+ if(window.crepe3d)crepe3d.update(C)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-nap]'),b=e.target.closest('[data-top]');
+ if(a){C.nap=C.nap===a.dataset.nap?null:a.dataset.nap;renderC()}
+ if(b){const id=b.dataset.top;if(C.tops.includes(id))C.tops=C.tops.filter(t=>t!==id);else if(C.tops.length<4)C.tops.push(id);else toast('4 toppings maximum');renderC()}});
+$('#cAdd').addEventListener('click',()=>{addLine({key:'c-'+C.mode+'-'+(C.nap||'')+'-'+C.tops.slice().sort().join('.'),n:cName(),d:cDesc()+(C.mode==='gouter'?' + boisson au choix (sauf alcool)':''),p:cPrice()});C={nap:null,tops:[],mode:'crepe'};renderC()});
+function openCompose(mode){C={nap:null,tops:[],mode};location.hash='compose';renderC()}
+
+/* ---------- 3D ---------- */
+function init3d(){if(!window.THREE)return null;const cv=$('#cv');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ R.setPixelRatio(Math.min(devicePixelRatio,2));const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(38,1,.1,50);cam.position.set(0,3.4,4.1);cam.lookAt(0,0,0);
+ S.add(new THREE.AmbientLight(0xffffff,.65));const L=new THREE.DirectionalLight(0xfff1d6,.9);L.position.set(2,5,3);S.add(L);
+ const root=new THREE.Group();S.add(root);
+ const plate=new THREE.Mesh(new THREE.CylinderGeometry(2,1.85,.1,64),new THREE.MeshLambertMaterial({color:0xF6EBD3}));plate.position.y=-.08;root.add(plate);
+ const tc=document.createElement('canvas');tc.width=tc.height=256;const g=tc.getContext('2d');g.fillStyle='#ebbd7a';g.fillRect(0,0,256,256);
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<420;i++){g.fillStyle=`rgba(${140+rnd()*40|0},${80+rnd()*30|0},30,${.15+rnd()*.35})`;g.beginPath();g.arc(rnd()*256,rnd()*256,1+rnd()*5,0,7);g.fill()}
+ const tex=new THREE.CanvasTexture(tc);
+ const crepe=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.05,72),[new THREE.MeshLambertMaterial({color:0xd9a35f}),new THREE.MeshLambertMaterial({map:tex}),new THREE.MeshLambertMaterial({color:0xc98f4c})]);crepe.position.y=.0;root.add(crepe);
+ const sh=new THREE.Shape();for(let i=0;i<=96;i++){const t=i/96*Math.PI*2,r=1.12+.09*Math.sin(t*6)+.05*Math.sin(t*11+1);const x=Math.cos(t)*r,y=Math.sin(t)*r;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+ const napM=new THREE.MeshPhongMaterial({color:0x5a3018,shininess:80});const nap=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.025,bevelEnabled:true,bevelThickness:.015,bevelSize:.04,bevelSegments:3}),napM);
+ nap.rotation.x=-Math.PI/2;nap.position.y=.03;nap.scale.set(.001,.001,1);root.add(nap);
+ const sugar=new THREE.Group();for(let i=0;i<60;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.02,.02,.02),new THREE.MeshLambertMaterial({color:0xffffff}));const a=rnd()*7,r=rnd()*1.4;m.position.set(Math.cos(a)*r,.04,Math.sin(a)*r);sugar.add(m)}root.add(sugar);
+ const geo={ban:()=>new THREE.CylinderGeometry(.14,.14,.05,18),fru:()=>new THREE.SphereGeometry(.08,14,10),cha:()=>new THREE.ConeGeometry(.13,.24,9),spe:()=>new THREE.BoxGeometry(.13,.03,.08),sab:()=>new THREE.BoxGeometry(.1,.03,.1),noi:()=>new THREE.SphereGeometry(.05,10,8),pom:()=>new THREE.BoxGeometry(.09,.06,.09)};
+ const cnt={ban:9,fru:12,cha:6,spe:10,sab:10,noi:16,pom:12};const groups={};const drops=[];
+ function makeTop(id){const gr=new THREE.Group();const col=TOPS.find(t=>t.id===id).c;let s2=id.charCodeAt(0)*977+id.charCodeAt(1)*31;const rr=()=>(s2=s2*16807%2147483647)/2147483647;
+  for(let i=0;i<cnt[id];i++){let c=col;if(id==='fru'&&i%3===0)c='#3d2f73';if(id==='ban')c=i%2?'#f6e7ad':'#efd98a';
+   const m=new THREE.Mesh(geo[id](),new THREE.MeshPhongMaterial({color:c,shininess:id==='fru'||id==='pom'?90:20}));
+   const a=rr()*Math.PI*2,r=Math.sqrt(rr())*1.15;const ty=id==='cha'?.16:id==='ban'?.07:.08;m.userData={tx:Math.cos(a)*r,tz:Math.sin(a)*r,ty,t:-rr()*.5};
+   m.position.set(m.userData.tx,ty+2.5,m.userData.tz);m.rotation.y=rr()*6;if(id==='spe'||id==='sab')m.rotation.z=(rr()-.5)*.5;gr.add(m);drops.push(m)}
+  return gr}
+ function update(st){napM.color.set(st.nap?NAPS.find(x=>x.id===st.nap).c:'#5a3018');nap.userData.target=st.nap?1:.001;sugar.visible=!st.nap;
+  for(const t of TOPS){const on=st.tops.includes(t.id);if(on&&!groups[t.id]){groups[t.id]=makeTop(t.id);root.add(groups[t.id]);if(reduce)groups[t.id].children.forEach(m=>{m.position.y=m.userData.ty;m.userData.t=1})}
+   if(!on&&groups[t.id]){root.remove(groups[t.id]);groups[t.id].children.forEach(m=>{const k=drops.indexOf(m);if(k>-1)drops.splice(k,1)});delete groups[t.id]}}}
+ let rotY=.4,vel=0,drag=null;const fig=$('#fig');
+ fig.addEventListener('pointerdown',e=>{drag=e.clientX;fig.setPointerCapture(e.pointerId)});
+ fig.addEventListener('pointermove',e=>{if(drag===null)return;const dx=e.clientX-drag;drag=e.clientX;rotY+=dx*.01;vel=dx*.002});
+ fig.addEventListener('pointerup',()=>drag=null);fig.addEventListener('pointercancel',()=>drag=null);
+ const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,3.4,w<380?4.7:4.1);cam.lookAt(0,0,0);cam.updateProjectionMatrix()};
+ const ro3=new ResizeObserver(size);ro3.observe(fig);
+ let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(drag===null){rotY+=reduce?0:(.25*dt+vel);vel*=.92}root.rotation.y=rotY;
+  const tg=nap.userData.target||.001,cs=nap.scale.x;const ns=reduce?tg:cs+(tg-cs)*Math.min(1,dt*6);nap.scale.set(ns,ns,1);
+  for(const m of drops){const u=m.userData;if(u.t>=1)continue;u.t+=dt*1.6;if(u.t<0)continue;const k=Math.min(1,u.t);const b=k<1?1-Math.pow(1-k,3):1;
+   m.position.y=u.ty+(1-b)*2.5+(k>.8&&k<1?Math.sin((k-.8)*15.7)*.04:0)}
+  if(!document.hidden&&fig.offsetParent)R.render(S,cam);requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);return {update}}
+window.crepe3d=init3d();if(!window.crepe3d){$('#fb').style.display='grid'}
+
+/* ---------- vues ---------- */
+const VIEWS=['carte','compose','fidelite','panier','secrepe'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='carte';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v==='secrepe')renderOk();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+renderCart();renderLoy();renderC();route();
+}
+</script>
+</body>
+</html>
